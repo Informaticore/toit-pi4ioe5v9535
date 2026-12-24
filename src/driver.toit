@@ -15,7 +15,7 @@ class PI4IOEX:
     assert: pin >= 0 and pin <= 15
     reg_ := pin >= 8 ? Register.INPUT_PORT_1 : Register.INPUT_PORT_0
     pin_ := pin % 8
-    return (read_ reg_ >> pin_) & 1
+    return ((read_ reg_) >> pin_) & 1
 
   /**
   * Write the value 0 (LOW) or 1 (HIGH) to the given pin to drive its output. 
@@ -37,7 +37,7 @@ class PI4IOEX:
     reg_ := pin >= 8 ? Register.POLARITY-INVERSION-PORT-1 : Register.POLARITY-INVERSION-PORT-0
     pin_ := pin % 8
     current_state := read_ reg_
-    new_state := (current_state & ~(1 << pin_)) | (enable ? 1 : 0 << pin_)
+    new_state := (current_state & ~(1 << pin_)) | ((enable ? 1 : 0) << pin_)
     write_ reg_ new_state
 
   /**
@@ -61,7 +61,7 @@ class PI4IOEX:
     reg_ := pin >= 8 ? Register.PULL-UP-DOWN-ENABLE-REGISTER-1 : Register.PULL_UP_DOWN_ENABLE_REGISTER_0
     pin_ := pin % 8
     current_state := read_ reg_
-    new_state := (current_state & ~(1 << pin)) | (enable ? 1 : 0 << pin)
+    new_state := (current_state & ~(1 << pin_)) | ((enable ? 1 : 0) << pin_)
     write_ reg_ new_state
 
   /**
@@ -71,10 +71,13 @@ class PI4IOEX:
   */
   pull-up-down pin/int pull-up-down/int:
     assert: pin >= 0 and pin <= 15
+    if pull-up-down == PullUpDown.DISABLED:
+      enable-pull-up-down pin false
+      return
     reg_ := pin >= 8 ? Register.PULL-UP-DOWN-SELECTION-REGISTER-1 : Register.PULL-UP-DOWN-SELECTION-REGISTER-0
     pin_ := pin % 8
     current_state := read_ reg_
-    new_state := (current_state & ~(1 << pin)) | (pull_up_down << pin)
+    new_state := (current_state & ~(1 << pin_)) | (pull_up_down << pin_)
     write_ reg_ new_state
 
   //TODO implement interrupt control register
@@ -108,7 +111,7 @@ class Pin:
 
   ioex_/PI4IOEX
   pin_/int
-  direction_/int
+  direction_/int := ?
 
   constructor ioex/PI4IOEX pin/int --direction/int=Direction.IN --pull-up-down/int=PullUpDown.DISABLED:
     assert: pin >= 0 and pin <= 15
@@ -146,6 +149,7 @@ class Pin:
   direction direction/int:
     assert: direction == Direction.OUT or direction == Direction.IN
     ioex_.set-direction pin_ direction
+    direction_ = direction
 
   pull-up-down pull-up-down/int:
     if direction_ == Direction.OUT:

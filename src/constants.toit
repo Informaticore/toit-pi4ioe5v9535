@@ -46,6 +46,6 @@ class PullUpDown:
   static PULL_UP ::= 0x01
   static PULL_DOWN_ALL ::= 0x0000
   static PULL_UP_ALL ::= 0xFFFF
-  static DISABLED ::= 0x00
+  static DISABLED ::= 0x02  // Not a value of the chip. Must be different from PULL_DOWN.
   static DISABLE_ALL ::= 0x0000
   static ENABLE_ALL ::= 0xFFFF
